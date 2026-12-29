@@ -4,6 +4,9 @@ A small website that shows the current weather and a five-day forecast for a cit
 or for your location. It is built with Next.js, TypeScript and Tailwind CSS, and
 gets its data from [weather-wise-api](https://github.com/Morg3an/weather-wise-api).
 
+See it live at <https://weather-wise-ecru-ten.vercel.app>. The API runs on a free
+host that sleeps when quiet, so the first load can take about a minute.
+
 ![WeatherWise showing the weather for London, with sample data](docs/screenshots/after-1280.png)
 
 - Search by city name, or use your browser's location. It opens on London.

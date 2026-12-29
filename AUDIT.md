@@ -18,7 +18,7 @@ repo.
 | Installed packages | 738 | 390 |
 | Files in `src/components/ui` | 33 | 5 |
 | TypeScript files in `src` | 50 | 18 |
-| Lines in those files | 4,543 | 997 |
+| Lines in those files | 4,543 | 906 |
 | Packages flagged by `npm audit` | 74 | 2 |
 | Of those, critical / high / moderate / low | 7 / 31 / 32 / 4 | 0 / 1 / 1 / 0 |
 | JavaScript on first load | 122 kB | 116 kB |
