@@ -1,6 +1,11 @@
 import type { CurrentResponse, ForecastResponse } from "@/lib/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
+// The API gives up on its own provider after about 10 seconds.
+const TIMEOUT_MS = 20_000;
 
 const UNAVAILABLE =
   "The weather service is unavailable right now. Please try again later.";
@@ -34,9 +39,15 @@ export async function fetchWeather(query: WeatherQuery, signal: AbortSignal) {
         { lat: query.lat.toFixed(2), lon: query.lon.toFixed(2) }
   );
 
-  const [current, forecast] = await Promise.all([
-    get<CurrentResponse>(`current?${params}`, signal),
-    get<ForecastResponse>(`forecast?${params}`, signal),
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error(UNAVAILABLE)), TIMEOUT_MS)
+  );
+  const [current, forecast] = await Promise.race([
+    Promise.all([
+      get<CurrentResponse>(`current?${params}`, signal),
+      get<ForecastResponse>(`forecast?${params}`, signal),
+    ]),
+    timeout,
   ]);
 
   return { current: current.data, forecast: forecast.data };
