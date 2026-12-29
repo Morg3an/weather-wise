@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchWeather, type WeatherQuery } from "@/lib/api";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SearchBar } from "@/components/weather/SearchBar";
 import { CurrentWeatherCard } from "@/components/weather/CurrentWeatherCard";
 import { FiveDayForecast } from "@/components/weather/FiveDayForecast";
@@ -86,7 +87,8 @@ export default function WeatherPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-background to-blue-100 dark:from-slate-900 dark:to-slate-800">
-      <header className="w-full max-w-3xl mb-8 text-center">
+      <header className="w-full max-w-3xl mb-8 text-center relative">
+        <ThemeToggle />
         <h1 className="text-5xl font-bold text-primary mb-2">WeatherWise</h1>
         <p className="text-lg text-muted-foreground">
           Your intelligent weather companion
@@ -122,7 +124,7 @@ export default function WeatherPage() {
         </div>
 
         {error && !loading && (
-          <div className="text-destructive text-center p-4 border border-destructive rounded-md bg-destructive/10">
+          <div className="text-destructive dark:text-red-400 text-center p-4 border border-destructive rounded-md bg-destructive/10">
             <p>Error: {error}</p>
           </div>
         )}

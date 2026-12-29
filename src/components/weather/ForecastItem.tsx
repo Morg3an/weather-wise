@@ -30,7 +30,7 @@ export const ForecastItem: React.FC<Props> = ({ data, timezoneOffset }) => {
 
         <div className="flex items-center space-x-2 text-sm">
           <div className="flex items-center" title="High">
-            <ArrowUp className="h-3 w-3 text-destructive" />
+            <ArrowUp className="h-3 w-3 text-destructive dark:text-red-400" />
             <span className="sr-only">High</span>
             <span>{formatNumber(tempMax, "°")}</span>
           </div>
