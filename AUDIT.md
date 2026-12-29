@@ -1,6 +1,6 @@
 # Audit, December 2026
 
-Weather Wise: Was once made to pass a coding challenge, now given a makeover and two strong feet to stand on, security upgrades to fit my security-first development architecture and startegy. Thanks for taking your time to go through it and even contribute to it and [weather-wise-api](https://github.com/Morg3an/weather-wise-api/blob/main).
+Weather Wise: Was once made to pass a coding challenge, now given a makeover and two strong feet to stand on, security upgrades to fit my security-first development architecture and strategy. Thanks for taking your time to go through it and even contribute to it and [weather-wise-api](https://github.com/Morg3an/weather-wise-api/blob/main).
 
 This file covers the website. The server side has its own
 [audit](https://github.com/Morg3an/weather-wise-api/blob/main/AUDIT.md).
@@ -14,14 +14,14 @@ repo.
 
 | | May 2025 | December 2026 |
 |---|---|---|
-| Direct packages (used by the site + development only) | 42 + 7 | 10 + 9 |
+| Direct packages (used by the site + development only) | 42 + 7 | 9 + 9 |
 | Installed packages | 738 | 390 |
 | Files in `src/components/ui` | 33 | 5 |
 | TypeScript files in `src` | 50 | 18 |
-| Lines in those files | 4,543 | 1,022 |
+| Lines in those files | 4,543 | 998 |
 | Packages flagged by `npm audit` | 74 | 2 |
 | Of those, critical / high / moderate / low | 7 / 31 / 32 / 4 | 0 / 1 / 1 / 0 |
-| JavaScript on first load | 122 kB | 117 kB |
+| JavaScript on first load | 122 kB | 116 kB |
 
 Both versions were measured on 29 December 2026 with Node 22, from a clean
 `npm ci`. The first column is commit `1b9e0ac`.
@@ -54,6 +54,8 @@ API (finding 4 in its audit).
 | 15 | Low | The location button could wait forever |
 | 16 | Low | The footer year was fixed when the site was built |
 | 17 | Low | Unused code, packages and files |
+| 18 | Low | A slash at the end of the API address broke every search |
+| 19 | Low | Loading had no time limit |
 
 ## High
 
@@ -221,6 +223,24 @@ API (finding 4 in its audit).
   visitor that was never shown.
 - **Fix:** removed them. (`a6770ee`, `5a64cb5`, `87b4962`, `efab2f3`)
 - **Checked by:** a text search, a type check, lint and a clean build.
+
+### 18. A slash at the end of the API address broke every search
+
+- **Wrong:** the page added its path straight after `NEXT_PUBLIC_API_URL`. An
+  address ending in `/` gave `//api/weather`, which the API answers with 404.
+- **Impact:** one extra character in a setting broke every search, and the message
+  gave no hint why.
+- **Fix:** slashes at the end are removed, and an empty setting counts as missing.
+- **Checked by:** a build with a slash at the end of the address, used in a browser
+  with the API and sample weather.
+
+### 19. Loading had no time limit
+
+- **Wrong:** the page waited for the API for as long as the browser allowed.
+- **Impact:** if the API stopped answering, visitors saw only a spinner.
+- **Fix:** after 20 seconds the page says the service is unavailable.
+- **Checked by:** browser check with no reply, a 15-second reply, and a newer search
+  made while the first was waiting.
 
 ## Known limits
 
