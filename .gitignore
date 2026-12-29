@@ -44,3 +44,8 @@ studio.code-workspace
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# agent skills
+.agents/
+.claude/
+skills-lock.json
