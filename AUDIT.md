@@ -18,7 +18,7 @@ repo.
 | Installed packages | 738 | 390 |
 | Files in `src/components/ui` | 33 | 5 |
 | TypeScript files in `src` | 50 | 18 |
-| Lines in those files | 4,543 | 998 |
+| Lines in those files | 4,543 | 997 |
 | Packages flagged by `npm audit` | 74 | 2 |
 | Of those, critical / high / moderate / low | 7 / 31 / 32 / 4 | 0 / 1 / 1 / 0 |
 | JavaScript on first load | 122 kB | 116 kB |
@@ -56,6 +56,7 @@ API (finding 4 in its audit).
 | 17 | Low | Unused code, packages and files |
 | 18 | Low | A slash at the end of the API address broke every search |
 | 19 | Low | Loading had no time limit |
+| 20 | Low | Each new place used twice the weather requests it needed |
 
 ## High
 
@@ -241,6 +242,16 @@ API (finding 4 in its audit).
 - **Fix:** after 20 seconds the page says the service is unavailable.
 - **Checked by:** browser check with no reply, a 15-second reply, and a newer search
   made while the first was waiting.
+
+### 20. Each new place used twice the weather requests it needed
+
+- **Wrong:** the page asked the API for the current weather and the forecast at the
+  same moment. The API shares one OpenWeather reply between them, but only once
+  the first request has saved it.
+- **Impact:** each place that was not already saved used two of the 1,000 free
+  OpenWeather requests a day instead of one.
+- **Fix:** the page asks for the forecast after the current weather has arrived.
+- **Checked by:** counting the OpenWeather requests for one search, before and after.
 
 ## Known limits
 
