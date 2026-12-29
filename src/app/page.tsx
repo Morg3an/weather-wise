@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -51,59 +50,14 @@ export default function WeatherPage() {
         const currJson: LaravelCurrentResponse = await currRes.json();
         const fcJson: LaravelForecastResponse = await fcRes.json();
 
-        console.log("Full current weather response:", currJson);
-        console.log("Full forecast weather response:", fcJson);
-
         const currSlice = currJson.data?.slice ?? null;
 
         if (!currSlice || currSlice.timestamp == null) {
           throw new Error("Current weather payload missing timestamp.");
         }
 
-        const fcSlicesRaw = fcJson.data?.slices ?? null;
-        console.log("Raw slice entries:", fcSlicesRaw);
-        console.log("Raw forecast entries (fcJson.data.slices):", fcJson.data?.slices);
-
-        console.log("Type of forecast slices:", typeof fcJson.data?.slices);
-
-        const flattenedSlices: WeatherSlice[] | null = Array.isArray(fcSlicesRaw)
-          ? fcSlicesRaw.flatMap((entry: unknown, index: number) => {
-            console.log(`Entry [${index}]:`, entry);
-
-            if (
-              typeof entry === "object" &&
-              entry !== null &&
-              "data" in entry &&
-              typeof (entry as any).data === "object" &&
-              (entry as any).data !== null &&
-              "slice" in (entry as any).data
-            ) {
-              const rawSlice = (entry as any).data.slice;
-              console.log(`  rawSlice [${index}]:`, rawSlice);
-
-              if (
-                typeof rawSlice === "object" &&
-                rawSlice !== null &&
-                typeof rawSlice.timestamp === "number" &&
-                typeof rawSlice.temp === "number"
-              ) {
-                return [rawSlice as WeatherSlice];
-              } else {
-                console.warn(`  Skipped invalid slice at index ${index}`);
-              }
-            }
-
-            return [];
-          })
-          : null;
-
-        console.log("Flattened forecast slices:", flattenedSlices);
-
-
-
-
         setCurrentRaw(currSlice);
-        setForecastRaw(flattenedSlices);
+        setForecastRaw(fcJson.data.slices);
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Unknown error";
         setError(msg);
@@ -150,7 +104,7 @@ export default function WeatherPage() {
 
   useEffect(() => {
     fetchWeatherData("London");
-  }, []);
+  }, [fetchWeatherData]);
 
   return (
     <div className="min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-background to-blue-100 dark:from-slate-900 dark:to-slate-800">
