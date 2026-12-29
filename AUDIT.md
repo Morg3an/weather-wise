@@ -239,8 +239,10 @@ API (finding 4 in its audit).
 
 - **Wrong:** the page waited for the API for as long as the browser allowed.
 - **Impact:** if the API stopped answering, visitors saw only a spinner.
-- **Fix:** after 20 seconds the page says the service is unavailable.
-- **Checked by:** browser check with no reply, a 15-second reply, and a newer search
+- **Fix:** after 90 seconds the page says the service is unavailable. The limit was
+  20 seconds at first, but the API's free host can take about a minute to wake.
+  After 5 seconds the page explains the wait.
+- **Checked by:** browser check with no reply, a 60-second reply, and a newer search
   made while the first was waiting.
 
 ### 20. Each new place used twice the weather requests it needed
@@ -265,4 +267,4 @@ API (finding 4 in its audit).
   text is just under 4.5 to 1 (the guideline is 4.5 to 1).
 - **At 320px wide, the page title causes a little sideways scrolling.** It fits
   from 375px.
-- **Not tried on a real phone or with a real screen reader.**
+- **Not tried with a real screen reader.**

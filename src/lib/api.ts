@@ -4,8 +4,8 @@ const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-// The API gives up on its own provider after about 10 seconds.
-const TIMEOUT_MS = 20_000;
+// The API's free host sleeps when quiet and can take about a minute to wake.
+const TIMEOUT_MS = 90_000;
 
 const UNAVAILABLE =
   "The weather service is unavailable right now. Please try again later.";
