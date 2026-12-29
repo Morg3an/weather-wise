@@ -15,9 +15,6 @@ body {
     --card: 208 100% 98%; /* Slightly whiter than background or same */
     --card-foreground: 210 10% 23%;
 
-    --popover: 208 100% 98%;
-    --popover-foreground: 210 10% 23%;
-
     --primary: 207 86% 68%; /* Soft blue (#64B5F6) */
     --primary-foreground: 207 80% 15%; /* Darker blue for text on primary */
 
@@ -38,23 +35,6 @@ body {
     --ring: 207 90% 61%; /* Accent color for rings */
 
     --radius: 0.5rem;
-
-    /* Chart colors - can be adjusted to fit the new theme if charts are used */
-    --chart-1: 207 80% 50%;
-    --chart-2: 190 70% 45%;
-    --chart-3: 220 60% 55%;
-    --chart-4: 200 75% 60%;
-    --chart-5: 210 85% 65%;
-
-    /* Sidebar specific colors - keep them distinct or align with main theme */
-    --sidebar-background: 210 30% 96%; /* Light gray-blue for sidebar */
-    --sidebar-foreground: 210 10% 30%;
-    --sidebar-primary: 207 86% 60%; /* Slightly more saturated primary for sidebar */
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 207 80% 88%;
-    --sidebar-accent-foreground: 207 80% 20%;
-    --sidebar-border: 207 50% 80%;
-    --sidebar-ring: var(--ring);
   }
 
   .dark {
@@ -64,9 +44,6 @@ body {
 
     --card: 210 10% 15%;
     --card-foreground: 210 10% 85%;
-
-    --popover: 210 10% 15%;
-    --popover-foreground: 210 10% 85%;
 
     --primary: 207 86% 68%;
     --primary-foreground: 207 80% 15%;
@@ -86,23 +63,6 @@ body {
     --border: 210 10% 25%;
     --input: 210 10% 22%;
     --ring: 207 90% 61%;
-
-    /* Dark theme chart colors */
-    --chart-1: 207 80% 60%;
-    --chart-2: 190 70% 55%;
-    --chart-3: 220 60% 65%;
-    --chart-4: 200 75% 70%;
-    --chart-5: 210 85% 75%;
-    
-    /* Dark Sidebar specific colors */
-    --sidebar-background: 210 10% 10%;
-    --sidebar-foreground: 210 10% 80%;
-    --sidebar-primary: 207 86% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 10% 20%;
-    --sidebar-accent-foreground: 210 10% 90%;
-    --sidebar-border: 210 10% 25%;
-    --sidebar-ring: var(--ring);
   }
 }
 

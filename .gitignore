@@ -38,11 +38,6 @@ yarn-error.log*
 next-env.d.ts
 
 .env*
-studio.code-workspace
-
-# firebase
-firebase-debug.log
-firestore-debug.log
 
 # agent skills
 .agents/

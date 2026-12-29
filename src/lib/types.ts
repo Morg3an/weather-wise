@@ -1,16 +1,6 @@
 /* ------------------------------------------------------------------
- *  Shared, app‑wide TypeScript interfaces & utility types
+ *  Shared, app‑wide TypeScript interfaces
  * ------------------------------------------------------------------ */
-
-/** Basic weather condition returned by OpenWeather / the backend */
-export interface WeatherCondition {
-  /** e.g. “Rain”, “Clouds” */
-  main: string;
-  /** Longer text such as “light rain” */
-  description: string;
-  /** Icon code — see https://openweathermap.org/weather-conditions */
-  icon: string;
-}
 
 /* ────────────────────────────────────────────────────────────────
  * Current weather slice (used by CurrentWeatherCard, etc.)
@@ -65,23 +55,3 @@ export interface LaravelForecastResponse {
     slices: WeatherSlice[];
   };
 }
-
-
-/* ------------------------------------------------------------------
- *  Re‑usable front‑end helper types
- * ------------------------------------------------------------------ */
-
-/** Convenience: convert union to intersection (handy for utils) */
-export type UnionToIntersection<U> =
-  (U extends unknown ? (k: U) => void : never) extends
-  (k: infer I) => void ? I : never;
-
-/**
- * Narrow utility, e.g.
- *   const slice = narrow<typeof obj>()({...});
- * Keeps literal types intact when constructing mocks in tests.
- */
-export const narrow =
-  <T>() =>
-  <U extends T>(u: U) =>
-    u;
