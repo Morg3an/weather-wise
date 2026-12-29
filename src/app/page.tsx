@@ -16,6 +16,7 @@ type Weather = Awaited<ReturnType<typeof fetchWeather>>;
 export default function WeatherPage() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const latestRequest = useRef<AbortController | null>(null);
@@ -83,6 +84,16 @@ export default function WeatherPage() {
     loadWeather("London");
   }, [loadWeather]);
 
+  // The API's free host sleeps when quiet, so say why a long wait is normal.
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [loading]);
+
   return (
     <div className="min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-background to-blue-100 dark:from-slate-900 dark:to-slate-800">
       <header className="w-full max-w-3xl mb-8 text-center relative">
@@ -114,7 +125,9 @@ export default function WeatherPage() {
           )}
           <p>
             {loading
-              ? "Fetching weather data…"
+              ? slow
+                ? "Waking up the weather service. This can take a minute."
+                : "Fetching weather data…"
               : weather &&
                 !error &&
                 `Showing weather for ${weather.current.city ?? "your current location"}`}
