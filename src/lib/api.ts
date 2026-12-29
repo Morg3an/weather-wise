@@ -42,13 +42,12 @@ export async function fetchWeather(query: WeatherQuery, signal: AbortSignal) {
   const timeout = new Promise<never>((_, reject) =>
     setTimeout(() => reject(new Error(UNAVAILABLE)), TIMEOUT_MS)
   );
-  const [current, forecast] = await Promise.race([
-    Promise.all([
-      get<CurrentResponse>(`current?${params}`, signal),
-      get<ForecastResponse>(`forecast?${params}`, signal),
-    ]),
-    timeout,
-  ]);
+  // One after the other, so the forecast reuses the weather the API just saved.
+  const load = async () => {
+    const current = await get<CurrentResponse>(`current?${params}`, signal);
+    const forecast = await get<ForecastResponse>(`forecast?${params}`, signal);
+    return { current: current.data, forecast: forecast.data };
+  };
 
-  return { current: current.data, forecast: forecast.data };
+  return Promise.race([load(), timeout]);
 }
