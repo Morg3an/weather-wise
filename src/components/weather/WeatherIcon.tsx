@@ -5,7 +5,7 @@ import { Sun, Moon, CloudSun, CloudMoon, Cloud, CloudDrizzle, CloudRain, CloudLi
 import { cn } from "@/lib/utils";
 
 interface WeatherIconProps extends Omit<LucideProps, 'className'> {
-  iconCode: string;
+  iconCode: string | null;
   className?: string;
 }
 
@@ -31,6 +31,6 @@ const iconMap: Record<string, React.ElementType<LucideProps>> = {
 };
 
 export const WeatherIcon: React.FC<WeatherIconProps> = ({ iconCode, className, ...props }) => {
-  const IconComponent = iconMap[iconCode] || HelpCircle;
+  const IconComponent = iconMap[iconCode ?? ""] || HelpCircle;
   return <IconComponent className={cn("h-10 w-10", className)} {...props} />;
 };

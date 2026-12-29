@@ -1,9 +1,43 @@
-export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, cache: "no-store" });
+import type { CurrentResponse, ForecastResponse } from "@/lib/types";
 
-  if (!res.ok) {
-    // Let callers toast / handle
-    throw new Error(`Request failed ${res.status}`);
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+
+const UNAVAILABLE =
+  "The weather service is unavailable right now. Please try again later.";
+
+const MESSAGES: Record<number, string> = {
+  404: "City not found. Check the spelling and try again.",
+  422: "That doesn't look like a city name. Please try another.",
+  429: "Too many requests. Please wait a while and try again.",
+};
+
+export type WeatherQuery = string | { lat: number; lon: number };
+
+async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+  let status = 0;
+  try {
+    const res = await fetch(`${API_URL}/api/weather/${path}`, { signal });
+    status = res.status;
+    if (res.ok) return await res.json();
+  } catch {
+    // Offline, blocked or not JSON: falls through to the message below.
   }
-  return res.json() as Promise<T>;
+  throw new Error(MESSAGES[status] ?? UNAVAILABLE);
+}
+
+/** Loads both weather endpoints. Errors carry a message that is safe to show. */
+export async function fetchWeather(query: WeatherQuery, signal: AbortSignal) {
+  const params = new URLSearchParams(
+    typeof query === "string"
+      ? { city: query }
+      : // About 1 km, like the API, so an exact location never reaches a server log.
+        { lat: query.lat.toFixed(2), lon: query.lon.toFixed(2) }
+  );
+
+  const [current, forecast] = await Promise.all([
+    get<CurrentResponse>(`current?${params}`, signal),
+    get<ForecastResponse>(`forecast?${params}`, signal),
+  ]);
+
+  return { current: current.data, forecast: forecast.data };
 }

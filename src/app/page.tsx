@@ -1,12 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import type {
-  CurrentWeather,
-  WeatherSlice,
-  LaravelCurrentResponse,
-  LaravelForecastResponse,
-} from "@/lib/types";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { fetchWeather, type WeatherQuery } from "@/lib/api";
 
 import { SearchBar } from "@/components/weather/SearchBar";
 import { CurrentWeatherCard } from "@/components/weather/CurrentWeatherCard";
@@ -15,65 +10,41 @@ import { FiveDayForecast } from "@/components/weather/FiveDayForecast";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
-const BACKEND_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+type Weather = Awaited<ReturnType<typeof fetchWeather>>;
 
 export default function WeatherPage() {
-  const [currentRaw, setCurrentRaw] = useState<CurrentWeather | null>(null);
-  const [forecastRaw, setForecastRaw] = useState<WeatherSlice[] | null>(null);
+  const [weather, setWeather] = useState<Weather | null>(null);
   const [loading, setLoading] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const latestRequest = useRef<AbortController | null>(null);
 
   const { toast } = useToast();
 
-  const fetchWeatherData = useCallback(
-    async (query: string | { lat: number; lon: number }) => {
+  const loadWeather = useCallback(
+    async (query: WeatherQuery) => {
+      latestRequest.current?.abort();
+      const request = new AbortController();
+      latestRequest.current = request;
+
       setLoading(true);
+      setGeoLoading(false);
       setError(null);
 
       try {
-        const qs =
-          typeof query === "string"
-            ? `city=${encodeURIComponent(query)}`
-            : `lat=${query.lat}&lon=${query.lon}`;
-
-        const [currRes, fcRes] = await Promise.all([
-          fetch(`${BACKEND_BASE_URL}/api/weather/current?${qs}`),
-          fetch(`${BACKEND_BASE_URL}/api/weather/forecast?${qs}`),
-        ]);
-
-        if (!currRes.ok || !fcRes.ok) {
-          throw new Error(`Request failed (${currRes.status}/${fcRes.status})`);
-        }
-
-        const currJson: LaravelCurrentResponse = await currRes.json();
-        const fcJson: LaravelForecastResponse = await fcRes.json();
-
-        const currSlice = currJson.data?.slice ?? null;
-
-        if (!currSlice || currSlice.timestamp == null) {
-          throw new Error("Current weather payload missing timestamp.");
-        }
-
-        setCurrentRaw(currSlice);
-        setForecastRaw(fcJson.data.slices);
+        const result = await fetchWeather(query, request.signal);
+        if (request.signal.aborted) return;
+        setWeather(result);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Unknown error";
-        setError(msg);
-        toast({ title: "Error", description: msg, variant: "destructive" });
-        setCurrentRaw(null);
-        setForecastRaw(null);
-      } finally {
-        setLoading(false);
-        setGeoLoading(false);
+        if (request.signal.aborted) return;
+        const message = e instanceof Error ? e.message : "Unknown error";
+        setError(message);
+        toast({ title: "Error", description: message, variant: "destructive" });
       }
+      setLoading(false);
     },
     [toast]
   );
-
-
-  const handleSearch = (location: string) => fetchWeatherData(location);
 
   const handleGeolocate = () => {
     if (!navigator.geolocation) {
@@ -85,26 +56,33 @@ export default function WeatherPage() {
       return;
     }
     setGeoLoading(true);
+    // A search made while the browser finds the location is newer, so it wins.
+    const requestAtClick = latestRequest.current;
+    const isOutdated = () => latestRequest.current !== requestAtClick;
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        fetchWeatherData({
+      (pos) => {
+        if (isOutdated()) return;
+        loadWeather({
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
-        }),
+        });
+      },
       () => {
+        if (isOutdated()) return;
         toast({
           title: "Geolocation Error",
           description: "Unable to retrieve location. Please search manually.",
           variant: "destructive",
         });
         setGeoLoading(false);
-      }
+      },
+      { timeout: 10000 }
     );
   };
 
   useEffect(() => {
-    fetchWeatherData("London");
-  }, [fetchWeatherData]);
+    loadWeather("London");
+  }, [loadWeather]);
 
   return (
     <div className="min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-background to-blue-100 dark:from-slate-900 dark:to-slate-800">
@@ -117,38 +95,48 @@ export default function WeatherPage() {
 
       <main className="w-full max-w-3xl flex flex-col items-center space-y-8">
         <SearchBar
-          onSearch={handleSearch}
+          onSearch={loadWeather}
           onGeolocate={handleGeolocate}
-          loading={loading}
           geolocationLoading={geoLoading}
         />
 
-        {loading && (
-          <div className="flex flex-col items-center space-y-2 text-muted-foreground">
+        {/* Always on the page, so screen readers announce each change. Errors are announced by the toast. */}
+        <div
+          role="status"
+          className={
+            loading
+              ? "flex flex-col items-center space-y-2 text-muted-foreground"
+              : "sr-only"
+          }
+        >
+          {loading && (
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <p>Fetching weather data…</p>
-          </div>
-        )}
+          )}
+          <p>
+            {loading
+              ? "Fetching weather data…"
+              : weather &&
+                !error &&
+                `Showing weather for ${weather.current.city ?? "your current location"}`}
+          </p>
+        </div>
 
         {error && !loading && (
           <div className="text-destructive text-center p-4 border border-destructive rounded-md bg-destructive/10">
             <p>Error: {error}</p>
-            <p>Please try again or check your connection.</p>
           </div>
         )}
 
-        {!loading && !error && currentRaw && forecastRaw && (
+        {!loading && !error && weather && (
           <>
-            <CurrentWeatherCard data={currentRaw} />
-            <FiveDayForecast data={forecastRaw} />
+            <CurrentWeatherCard data={weather.current} />
+            <FiveDayForecast data={weather.forecast} />
           </>
         )}
       </main>
 
       <footer className="mt-12 text-center text-sm text-muted-foreground">
-        <p>
-          &copy; {new Date().getFullYear()} WeatherWise. Made by Keath Morgan.
-        </p>
+        <p>&copy; WeatherWise. Made by Keath Morgan.</p>
       </footer>
     </div>
   );

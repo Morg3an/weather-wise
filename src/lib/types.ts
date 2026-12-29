@@ -1,57 +1,36 @@
-/* ------------------------------------------------------------------
- *  Shared, app‑wide TypeScript interfaces
- * ------------------------------------------------------------------ */
-
-/* ────────────────────────────────────────────────────────────────
- * Current weather slice (used by CurrentWeatherCard, etc.)
- * ──────────────────────────────────────────────────────────────── */
-
-export interface CurrentWeather {
-  /** Unix timestamp (seconds) */
-  timestamp: number;
-  temp: number;
-  feelsLike: number;
-  humidity: number;
-  pressure?: number;
-  windSpeed?: number;
-  windDeg?: number;
-  summary: string;
-  icon: string;
-  [key: string]: unknown; // allow extra props
-}
-
-/* ────────────────────────────────────────────────────────────────
- * Hourly or daily forecast slice (from /weather/forecast)
- * ──────────────────────────────────────────────────────────────── */
+/** Shapes returned by weather-wise-api. It sends null for anything the provider left out. */
 
 export interface WeatherSlice {
-  city: string;
-  timestamp: number;
-  temp: number;
-  feelsLike: number;
-  humidity: number;
-  summary: string;
-  icon: string;
-  timezone: number;
-  [key: string]: unknown;
+  /** Unix time in seconds */
+  timestamp: number | null;
+  temp: number | null;
+  feelsLike: number | null;
+  humidity: number | null;
+  pressure: number | null;
+  /** km/h */
+  windSpeed: number | null;
+  windDeg: number | null;
+  summary: string | null;
+  icon: string | null;
 }
 
-/* ────────────────────────────────────────────────────────────────
- * Laravel API responses
- * ──────────────────────────────────────────────────────────────── */
-
-/** /api/weather/current */
-export interface LaravelCurrentResponse {
-  data: {
-    city: string | null;
-    slice: CurrentWeather;
-  };
+export interface DailySlice extends WeatherSlice {
+  tempMin: number | null;
+  tempMax: number | null;
 }
 
-/** /api/weather/forecast */
-export interface LaravelForecastResponse {
-  data: {
-    city: string | null;
-    slices: WeatherSlice[];
-  };
+interface Place {
+  city: string | null;
+  /** Seconds from UTC */
+  timezoneOffset: number | null;
+}
+
+/** GET /api/weather/current */
+export interface CurrentResponse {
+  data: Place & { slice: WeatherSlice };
+}
+
+/** GET /api/weather/forecast */
+export interface ForecastResponse {
+  data: Place & { slices: DailySlice[] };
 }

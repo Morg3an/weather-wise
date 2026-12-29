@@ -1,6 +1,6 @@
 "use client";
 
-import type { WeatherSlice } from "@/lib/types";
+import type { ForecastResponse } from "@/lib/types";
 import { ForecastItem } from "./ForecastItem";
 import {
   Card,
@@ -10,22 +10,11 @@ import {
 } from "@/components/ui/card";
 
 interface Props {
-  /** Array of forecast slices (usually 40 entries) */
-  data: WeatherSlice[] | null;
+  data: ForecastResponse["data"];
 }
 
 export const FiveDayForecast: React.FC<Props> = ({ data }) => {
-  if (!data || data.length === 0) return null;
-
-  // Filter out any incomplete entries
-  const validData = data.filter(
-    (slice) =>
-      typeof slice.timestamp === "number" &&
-      typeof slice.temp === "number" &&
-      typeof slice.feelsLike === "number" &&
-      typeof slice.summary === "string" &&
-      typeof slice.icon === "string"
-  );
+  if (data.slices.length === 0) return null;
 
   return (
     <Card className="w-full max-w-3xl shadow-lg">
@@ -35,8 +24,12 @@ export const FiveDayForecast: React.FC<Props> = ({ data }) => {
 
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {validData.map((slice) => (
-            <ForecastItem key={slice.timestamp} data={slice} />
+          {data.slices.map((day, i) => (
+            <ForecastItem
+              key={i}
+              data={day}
+              timezoneOffset={data.timezoneOffset}
+            />
           ))}
         </div>
       </CardContent>
