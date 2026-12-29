@@ -1,6 +1,6 @@
 # Audit, December 2026
 
-<!-- Morgan writes this -->
+Weather Wise: Was once made to pass a coding challenge, now given a makeover and two strong feet to stand on, security upgrades to fit my security-first development architecture and startegy. Thanks for taking your time to go through it and even contribute to it and [weather-wise-api](https://github.com/Morg3an/weather-wise-api/blob/main).
 
 This file covers the website. The server side has its own
 [audit](https://github.com/Morg3an/weather-wise-api/blob/main/AUDIT.md).
