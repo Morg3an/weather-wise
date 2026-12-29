@@ -1,73 +1,68 @@
-# WeatherWise 🌤️
+# WeatherWise
 
-WeatherWise is an intelligent weather companion web app built with **Next.js**, **TypeScript**, **TailwindCSS (RippleUI)**, and **Lucide Icons**. It provides up-to-date weather conditions and forecasts, delivered through a clean, responsive UI.
+A small website that shows the current weather and a five-day forecast for a city
+or for your location. It is built with Next.js, TypeScript and Tailwind CSS, and
+gets its data from [weather-wise-api](https://github.com/Morg3an/weather-wise-api).
 
----
+![WeatherWise showing the weather for London, with sample data](docs/screenshots/after-1280.png)
 
-## 🌟 Features
+- Search by city name, or use your browser's location. It opens on London.
+- Dates and weekdays follow the city's timezone, not yours.
+- A button switches between light and dark mode, and the choice is remembered.
+- Locations are rounded to two decimals (about 1 km) before they are sent.
 
-* 🔍 **Location Search**: Get current weather and forecasts by city name or geolocation.
-* 📍 **Geolocation Support**: Automatically fetch weather data based on your device’s location.
-* 📈 **5-Day Forecast**: See upcoming weather trends at a glance.
-* 🌗 **Dark Mode**: Enjoy a modern dark theme that’s easy on the eyes.
-* ⚡ **Responsive UI**: Fully optimized for desktop and mobile.
+## Setup
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-* Node.js (v18 or higher)
-* pnpm (preferred) or npm/yarn
-
-### 📦 Installation
+You need [Node.js](https://nodejs.org) 20.9 or newer, npm, and
+[weather-wise-api](https://github.com/Morg3an/weather-wise-api) running on port
+8000. Its README explains how to start it and which weather key it needs.
 
 ```bash
 git clone https://github.com/Morg3an/weather-wise.git
 cd weather-wise
-pnpm install
+npm install
 ```
 
-### 🛠️ Environment Variables
-
-Create a `.env.local` file in the root directory with the following:
+Create a file called `.env.local` with the address of the API:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000  # Replace with your backend API URL
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-### 🧪 Run Development Server
+Start the site and open <http://localhost:9002>:
 
 ```bash
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) in your browser.
+Use port 9002. By default, the API refuses browsers on any other address.
 
----
+## Commands
 
-## 🔄 Stay Tuned
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site for development |
+| `npm run typecheck` | Checks the types |
+| `npm run lint` | Checks the code for common mistakes |
+| `npm run build` | Builds the site, and stops on type or lint errors |
+| `npm start` | Runs the built site on port 9002 |
 
-🌟 We're planning to integrate:
+## Going live
 
-* TODO: AI activity suggestions (planned in 2025, never finished, removed in the 2026 audit).
-* Improved error handling and analytics
-* PWA support for offline use
+- Set `NEXT_PUBLIC_API_URL` before you run `npm run build`. The address is built
+  into the site, so changing it later needs a new build.
+- Set `FRONTEND_URL` in the API to the address of this site.
+- Use `https`. Browsers share a visitor's location only with secure sites.
 
----
+## Audit
 
-## 🤝 Collaboration
+[AUDIT.md](AUDIT.md) lists what was wrong with the 2025 version, and how each
+problem was fixed and checked.
 
-We welcome contributions! If you'd like to improve the frontend, fix bugs, or suggest features:
+## Roadmap
 
-1. Fork this repo
-2. Create a new branch: `git checkout -b feature/your-feature`
-3. Commit your changes
-4. Open a pull request
+- TODO: AI activity suggestions (planned in 2025, never finished, removed in the 2026 audit).
 
----
+## License
 
-## ⚖️ License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+[MIT](LICENSE)
