@@ -28,11 +28,11 @@ type Action =
     }
   | {
       type: "DISMISS_TOAST"
-      toastId?: ToasterToast["id"]
+      toastId: ToasterToast["id"]
     }
   | {
       type: "REMOVE_TOAST"
-      toastId?: ToasterToast["id"]
+      toastId: ToasterToast["id"]
     }
 
 interface State {
@@ -57,7 +57,7 @@ const addToRemoveQueue = (toastId: string) => {
   toastTimeouts.set(toastId, timeout)
 }
 
-export const reducer = (state: State, action: Action): State => {
+const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "ADD_TOAST":
       return {
@@ -70,18 +70,12 @@ export const reducer = (state: State, action: Action): State => {
 
       // ! Side effects ! - This could be extracted into a dismissToast() action,
       // but I'll keep it here for simplicity
-      if (toastId) {
-        addToRemoveQueue(toastId)
-      } else {
-        state.toasts.forEach((toast) => {
-          addToRemoveQueue(toast.id)
-        })
-      }
+      addToRemoveQueue(toastId)
 
       return {
         ...state,
         toasts: state.toasts.map((t) =>
-          t.id === toastId || toastId === undefined
+          t.id === toastId
             ? {
                 ...t,
                 open: false,
@@ -91,12 +85,6 @@ export const reducer = (state: State, action: Action): State => {
       }
     }
     case "REMOVE_TOAST":
-      if (action.toastId === undefined) {
-        return {
-          ...state,
-          toasts: [],
-        }
-      }
       return {
         ...state,
         toasts: state.toasts.filter((t) => t.id !== action.toastId),
@@ -133,11 +121,6 @@ function toast({ ...props }: Toast) {
       },
     },
   })
-
-  return {
-    id: id,
-    dismiss,
-  }
 }
 
 function useToast() {
@@ -153,11 +136,7 @@ function useToast() {
     }
   }, [state])
 
-  return {
-    ...state,
-    toast,
-    dismiss: (toastId?: string) => dispatch({ type: "DISMISS_TOAST", toastId }),
-  }
+  return state
 }
 
 export { useToast, toast }

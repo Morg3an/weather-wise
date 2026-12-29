@@ -8,7 +8,7 @@ import { SearchBar } from "@/components/weather/SearchBar";
 import { CurrentWeatherCard } from "@/components/weather/CurrentWeatherCard";
 import { FiveDayForecast } from "@/components/weather/FiveDayForecast";
 
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
 type Weather = Awaited<ReturnType<typeof fetchWeather>>;
@@ -19,8 +19,6 @@ export default function WeatherPage() {
   const [geoLoading, setGeoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const latestRequest = useRef<AbortController | null>(null);
-
-  const { toast } = useToast();
 
   const loadWeather = useCallback(
     async (query: WeatherQuery) => {
@@ -44,7 +42,7 @@ export default function WeatherPage() {
       }
       setLoading(false);
     },
-    [toast]
+    []
   );
 
   const handleGeolocate = () => {
