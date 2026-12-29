@@ -18,9 +18,6 @@ body {
     --primary: 207 86% 68%; /* Soft blue (#64B5F6) */
     --primary-foreground: 207 80% 15%; /* Darker blue for text on primary */
 
-    --secondary: 207 80% 90%; /* Lighter shade of primary */
-    --secondary-foreground: 207 80% 25%; /* Darker blue for text on secondary */
-
     --muted: 207 70% 92%; /* Even lighter, more desaturated blue */
     --muted-foreground: 207 50% 45%; /* Muted text color */
 
@@ -47,9 +44,6 @@ body {
 
     --primary: 207 86% 68%;
     --primary-foreground: 207 80% 15%;
-
-    --secondary: 210 10% 25%;
-    --secondary-foreground: 210 10% 85%;
 
     --muted: 210 10% 20%;
     --muted-foreground: 210 10% 60%;
