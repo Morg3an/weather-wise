@@ -11,23 +11,20 @@ import {
 } from "@/components/ui/toast"
 
 export function Toaster() {
-  const { toasts } = useToast()
+  const toast = useToast()
+  const { id, title, description, ...props } = toast ?? {}
 
   return (
     <ToastProvider>
-      {toasts.map(function ({ id, title, description, ...props }) {
-        return (
-          <Toast key={id} {...props}>
-            <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
-              {description && (
-                <ToastDescription>{description}</ToastDescription>
-              )}
-            </div>
-            <ToastClose />
-          </Toast>
-        )
-      })}
+      {toast && (
+        <Toast key={id} {...props}>
+          <div className="grid gap-1">
+            <ToastTitle>{title}</ToastTitle>
+            <ToastDescription>{description}</ToastDescription>
+          </div>
+          <ToastClose />
+        </Toast>
+      )}
       <ToastViewport />
     </ToastProvider>
   )
