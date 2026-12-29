@@ -67,39 +67,6 @@ export interface LaravelForecastResponse {
 }
 
 
-/* ────────────────────────────────────────────────────────────────
- * Activity Suggestion types
- * ──────────────────────────────────────────────────────────────── */
-
-/** Input sent to the AI activity suggestion logic */
-export interface ActivitySuggestionInput {
-  temperature: number;
-  condition: string; // e.g. "Clear", "Rain"
-  precipitation: string; // e.g. "Light rain", "None"
-  windSpeed: number;
-}
-
-/** AI-generated activity suggestion */
-export interface ActivitySuggestion {
-  activity: string; // e.g. "Go for a jog"
-  reason: string;   // e.g. "The weather is clear and wind is low"
-}
-
-/** Weather data used in the frontend card (mapped from API format) */
-export interface CurrentWeatherData {
-  temperature: number;
-  feelsLike: number;
-  humidity: number;
-  pressure?: number;
-  windSpeed: number;
-  windDeg?: number;
-  condition: string;              // e.g. "Rain"
-  precipitationSummary: string;  // e.g. "light rain"
-  icon: string;
-  timestamp: number;
-}
-
-
 /* ------------------------------------------------------------------
  *  Re‑usable front‑end helper types
  * ------------------------------------------------------------------ */

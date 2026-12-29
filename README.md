@@ -1,6 +1,6 @@
 # WeatherWise 🌤️
 
-WeatherWise is an intelligent weather companion web app built with **Next.js**, **TypeScript**, **TailwindCSS (RippleUI)**, and **Lucide Icons**. It provides up-to-date weather conditions, forecasts, and AI-generated activity suggestions, delivered through a clean, responsive UI.
+WeatherWise is an intelligent weather companion web app built with **Next.js**, **TypeScript**, **TailwindCSS (RippleUI)**, and **Lucide Icons**. It provides up-to-date weather conditions and forecasts, delivered through a clean, responsive UI.
 
 ---
 
@@ -9,7 +9,6 @@ WeatherWise is an intelligent weather companion web app built with **Next.js**, 
 * 🔍 **Location Search**: Get current weather and forecasts by city name or geolocation.
 * 📍 **Geolocation Support**: Automatically fetch weather data based on your device’s location.
 * 📈 **5-Day Forecast**: See upcoming weather trends at a glance.
-* 🧠 **Smart Activity Suggestions**: Receive AI-generated ideas based on current conditions.
 * 🌗 **Dark Mode**: Enjoy a modern dark theme that’s easy on the eyes.
 * ⚡ **Responsive UI**: Fully optimized for desktop and mobile.
 
@@ -52,7 +51,7 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 🌟 We're planning to integrate:
 
-* Gemini-powered activity suggestions using Genkit
+* TODO: AI activity suggestions (planned in 2025, never finished, removed in the 2026 audit).
 * Improved error handling and analytics
 * PWA support for offline use
 

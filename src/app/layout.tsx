@@ -17,7 +17,7 @@ const robotoMono = Roboto_Mono({
 
 export const metadata: Metadata = {
   title: 'WeatherWise',
-  description: 'Your personal weather assistant with AI-powered activity suggestions.',
+  description: 'Your personal weather assistant.',
 };
 
 export default function RootLayout({

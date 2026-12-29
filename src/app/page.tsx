@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { format } from "date-fns";
 import type {
   CurrentWeather,
   WeatherSlice,
@@ -13,7 +12,6 @@ import type {
 import { SearchBar } from "@/components/weather/SearchBar";
 import { CurrentWeatherCard } from "@/components/weather/CurrentWeatherCard";
 import { FiveDayForecast } from "@/components/weather/FiveDayForecast";
-import { ActivitySuggestionCard } from "@/components/weather/ActivitySuggestionCard";
 
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -21,50 +19,9 @@ import { Loader2 } from "lucide-react";
 const BACKEND_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
-interface CurrentWeatherData {
-  city: string | null;
-  date: string;
-  temperature: number;
-  feelsLike: number;
-  description: string;
-  icon: string;
-  humidity: number;
-  windSpeed: number;
-  condition: string;
-  precipitationSummary: string;
-  timestamp: number;
-}
-
-const toFriendlyCurrent = (
-  slice: CurrentWeather | null | undefined,
-  city: string | null
-): CurrentWeatherData | null => {
-  if (!slice || slice.timestamp == null) return null;
-
-  return {
-    city,
-    date: format(new Date(slice.timestamp * 1000), "EEEE, MMM d"),
-    temperature: slice.temp,
-    feelsLike: slice.feelsLike,
-    description: slice.summary ?? "Unknown conditions",
-    icon: slice.icon ?? "01d",
-    humidity: slice.humidity ?? 0,
-    windSpeed: slice.windSpeed ?? 0,
-    condition: typeof slice.condition === "string"
-      ? slice.condition
-      : slice.summary ?? "Unknown",
-    precipitationSummary: typeof slice.precipitationSummary === "string"
-      ? slice.precipitationSummary
-      : "None",
-    timestamp: slice.timestamp,
-  };
-};
-
 export default function WeatherPage() {
   const [currentRaw, setCurrentRaw] = useState<CurrentWeather | null>(null);
   const [forecastRaw, setForecastRaw] = useState<WeatherSlice[] | null>(null);
-  const [currentFriendly, setCurrentFriendly] =
-    useState<CurrentWeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,14 +104,12 @@ export default function WeatherPage() {
 
         setCurrentRaw(currSlice);
         setForecastRaw(flattenedSlices);
-        setCurrentFriendly(toFriendlyCurrent(currSlice, currJson.data.city));
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Unknown error";
         setError(msg);
         toast({ title: "Error", description: msg, variant: "destructive" });
         setCurrentRaw(null);
         setForecastRaw(null);
-        setCurrentFriendly(null);
       } finally {
         setLoading(false);
         setGeoLoading(false);
@@ -232,9 +187,6 @@ export default function WeatherPage() {
           <>
             <CurrentWeatherCard data={currentRaw} />
             <FiveDayForecast data={forecastRaw} />
-            {currentFriendly && (
-              <ActivitySuggestionCard currentWeather={currentFriendly} />
-            )}
           </>
         )}
       </main>
